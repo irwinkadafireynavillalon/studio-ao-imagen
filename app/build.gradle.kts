@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -93,9 +94,16 @@ dependencies {
     val roomVersion = "2.6.1"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
+    ksp("androidx.room:room-compiler:$roomVersion")
 
     // WorkManager para tareas en segundo plano
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+
+    // Google ML Kit Selfie / Subject Segmentation (Quitar fondo real)
+    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta4")
+
+    // Microsoft ONNX Runtime Android (Inferencia local para SD Turbo y LaMa)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.18.0")
 
     // Seguridad: EncryptedSharedPreferences
     implementation("androidx.security:security-crypto:1.1.0-alpha06")

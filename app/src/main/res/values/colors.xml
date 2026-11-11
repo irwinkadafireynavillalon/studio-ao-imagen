@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Purple & Gold Brand Colors -->
+    <color name="primary_dark">#120B20</color>
+    <color name="surface_dark">#1C142E</color>
+    <color name="card_dark">#281C3F</color>
+    <color name="accent_gold">#E5C07B</color>
+    <color name="accent_gold_bright">#FFD54F</color>
+    <color name="accent_purple_light">#9C77F5</color>
+    <color name="text_primary">#F4EFFF</color>
+    <color name="text_secondary">#B9AECF</color>
+    <color name="bubble_user">#3C2268</color>
+    <color name="bubble_ai">#231938</color>
+    <color name="success_color">#4CAF50</color>
+    <color name="error_color">#EF5350</color>
+</resources>

@@ -1,0 +1,1 @@
+/data/data/com.termux/files/home/studio-ao-imagen/app/build/intermediates/gen/com/studioao/imagen/R.java

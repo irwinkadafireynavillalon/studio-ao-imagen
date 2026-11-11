@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Studio AO Imagen</string>
+    <string name="tab_chat">Chat IA</string>
+    <string name="tab_editor">Editor Capas</string>
+    <string name="tab_library">Personajes</string>
+    <string name="tab_projects">Proyectos</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <string name="chip_create">✨ Crear</string>
+    <string name="chip_edit">✏️ Editar</string>
+    <string name="chip_outfit">👗 Vestuario</string>
+    <string name="chip_upscale">🔍 Mejorar Calidad</string>
+    <string name="chip_remove_bg">✂️ Quitar Fondo</string>
+
+    <string name="action_save">Guardar en Galería</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_open_editor">Abrir en el Editor</string>
+    <string name="action_regenerate">Regenerar</string>
+    <string name="action_variations">Variaciones</string>
+</resources>

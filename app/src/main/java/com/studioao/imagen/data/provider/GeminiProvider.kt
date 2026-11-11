@@ -197,17 +197,19 @@ class GeminiProvider(
         return generateImageToImage(inputImage, "Upscale image 4K high resolution, enhance fine details and remove noise", 0.3f)
     }
 
-    override suspend fun testConnection(): Pair<Boolean, String> = withContext(Dispatchers.IO) {
-        val key = keyStorage.getNextKey(AIProviderType.GEMINI)
-        if (key.isNullOrBlank()) return@withContext Pair(false, "No hay clave de Gemini configurada")
+    override suspend fun testConnection(): Pair<Boolean, String> = testConnectionWithKey(null)
+
+    suspend fun testConnectionWithKey(candidateKey: String?): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val key = candidateKey?.trim()?.takeIf { it.isNotBlank() } ?: keyStorage.getNextKey(AIProviderType.GEMINI)
+        if (key.isNullOrBlank()) return@withContext Pair(false, "No hay clave de Gemini configurada ni ingresada")
         try {
             val url = "https://generativelanguage.googleapis.com/v1beta/models?key=$key"
             val request = Request.Builder().url(url).get().build()
             val response = client.newCall(request).execute()
             if (response.isSuccessful) {
-                Pair(true, "Conexión a Gemini exitosa")
+                Pair(true, "Conexión a Gemini exitosa (clave ••••${key.takeLast(4)})")
             } else {
-                Pair(false, "Error Gemini HTTP ${response.code}")
+                Pair(false, "Error Gemini HTTP ${response.code} (clave ••••${key.takeLast(4)})")
             }
         } catch (e: Exception) {
             Pair(false, "Fallo al conectar con Gemini: ${e.localizedMessage}")

@@ -20,6 +20,26 @@ class MultiProviderManager(
 
     fun getProvider(type: AIProviderType): AIProvider? = providers[type]
 
+    suspend fun testGemini(candidateKey: String? = null): Pair<Boolean, String> {
+        val p = providers[AIProviderType.GEMINI] as? GeminiProvider
+        return p?.testConnectionWithKey(candidateKey) ?: Pair(false, "Gemini no inicializado")
+    }
+
+    suspend fun testFlux(candidateKey: String? = null): Pair<Boolean, String> {
+        val p = providers[AIProviderType.FLUX] as? FluxProvider
+        return p?.testConnectionWithKey(candidateKey) ?: Pair(false, "Flux no inicializado")
+    }
+
+    suspend fun testSd(candidateUrl: String? = null): Pair<Boolean, String> {
+        val p = providers[AIProviderType.STABLE_DIFFUSION_SERVER] as? StableDiffusionServerProvider
+        return p?.testConnectionWithUrl(candidateUrl) ?: Pair(false, "Servidor SD no inicializado")
+    }
+
+    suspend fun testLlama(candidateUrl: String? = null): Pair<Boolean, String> {
+        val p = providers[AIProviderType.LOCAL_DEVICE] as? LocalProvider
+        return p?.testConnectionWithUrl(candidateUrl) ?: Pair(false, "Motor local no inicializado")
+    }
+
     /**
      * Ejecuta una acción con reintentos y respaldo automático (fallback en cascada)
      */

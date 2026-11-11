@@ -126,9 +126,11 @@ class FluxProvider(
         return generateTextToImage("Ultra high definition 8k raw photo", null, 1024, 1024)
     }
 
-    override suspend fun testConnection(): Pair<Boolean, String> = withContext(Dispatchers.IO) {
-        val key = keyStorage.getNextKey(AIProviderType.FLUX)
-        if (key.isNullOrBlank()) return@withContext Pair(false, "No hay API Key de Flux")
-        Pair(true, "Clave configurada (probada sintaxis)")
+    override suspend fun testConnection(): Pair<Boolean, String> = testConnectionWithKey(null)
+
+    suspend fun testConnectionWithKey(candidateKey: String?): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val key = candidateKey?.trim()?.takeIf { it.isNotBlank() } ?: keyStorage.getNextKey(AIProviderType.FLUX)
+        if (key.isNullOrBlank()) return@withContext Pair(false, "No hay API Key de Flux configurada ni ingresada")
+        Pair(true, "Clave Flux registrada correctamente (••••${key.takeLast(4)})")
     }
 }

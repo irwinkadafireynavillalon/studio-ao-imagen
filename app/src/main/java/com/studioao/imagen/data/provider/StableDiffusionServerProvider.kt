@@ -169,13 +169,15 @@ class StableDiffusionServerProvider(
         return generateImageToImage(inputImage, "ultra high quality 4k upscale", 0.2f)
     }
 
-    override suspend fun testConnection(): Pair<Boolean, String> = withContext(Dispatchers.IO) {
-        val baseUrl = keyStorage.getSdServerUrl().trimEnd('/')
+    override suspend fun testConnection(): Pair<Boolean, String> = testConnectionWithUrl(null)
+
+    suspend fun testConnectionWithUrl(candidateUrl: String?): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val baseUrl = (candidateUrl?.trim()?.takeIf { it.isNotBlank() } ?: keyStorage.getSdServerUrl()).trimEnd('/')
         try {
             val request = Request.Builder().url("$baseUrl/sdapi/v1/options").get().build()
             val response = client.newCall(request).execute()
             if (response.isSuccessful) {
-                Pair(true, "Servidor SD conectado en $baseUrl")
+                Pair(true, "Servidor SD conectado exitosamente en $baseUrl")
             } else {
                 Pair(false, "Servidor SD respondió HTTP ${response.code}")
             }

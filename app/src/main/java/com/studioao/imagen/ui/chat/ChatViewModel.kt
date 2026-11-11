@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.studioao.imagen.data.repository.ChatRepository
 import com.studioao.imagen.data.repository.ImageRepository
+import com.studioao.imagen.data.security.SecureKeyStorage
+import com.studioao.imagen.domain.model.AIProviderType
 import com.studioao.imagen.domain.model.ChatMessage
 import com.studioao.imagen.domain.model.MessageType
 import com.studioao.imagen.domain.model.Sender
@@ -20,12 +22,14 @@ data class ChatUiState(
     val attachedBitmap: Bitmap? = null,
     val isGenerating: Boolean = false,
     val progressMessage: String = "",
-    val selectedImageMessage: ChatMessage? = null
+    val selectedImageMessage: ChatMessage? = null,
+    val hasGeminiKey: Boolean = true
 )
 
 class ChatViewModel(
     private val chatRepository: ChatRepository,
-    private val imageRepository: ImageRepository
+    private val imageRepository: ImageRepository,
+    private val keyStorage: SecureKeyStorage
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState())
@@ -34,11 +38,17 @@ class ChatViewModel(
     private var currentJob: Job? = null
 
     init {
+        checkKeyStatus()
         viewModelScope.launch {
             chatRepository.getChatHistory().collect { msgs ->
                 _uiState.value = _uiState.value.copy(messages = msgs)
             }
         }
+    }
+
+    fun checkKeyStatus() {
+        val hasKey = keyStorage.hasAnyKey(AIProviderType.GEMINI)
+        _uiState.value = _uiState.value.copy(hasGeminiKey = hasKey)
     }
 
     fun onInputTextChanged(text: String) {
@@ -53,6 +63,8 @@ class ChatViewModel(
         val text = _uiState.value.inputText.trim()
         val attached = _uiState.value.attachedBitmap
         if (text.isEmpty() && attached == null) return
+
+        checkKeyStatus()
 
         val userMsg = ChatMessage(
             sender = Sender.USER,
@@ -80,11 +92,16 @@ class ChatViewModel(
                             )
                         )
                     } else {
+                        val errMsg = result.errorMessage ?: "Fallo al procesar imagen"
                         chatRepository.saveMessage(
                             ChatMessage(
                                 sender = Sender.AI,
                                 type = MessageType.ERROR,
-                                text = "Error: ${result.errorMessage ?: "Fallo al procesar imagen"}",
+                                text = if (!keyStorage.hasAnyKey(AIProviderType.GEMINI)) {
+                                    "Aviso: No se ha configurado la API key de Gemini. Pulsa el botón de Ajustes arriba para ingresarla."
+                                } else {
+                                    "Error: $errMsg"
+                                },
                                 providerUsed = result.provider.displayName
                             )
                         )
@@ -103,11 +120,16 @@ class ChatViewModel(
                             )
                         )
                     } else {
+                        val errMsg = result.errorMessage ?: "Fallo desconocido"
                         chatRepository.saveMessage(
                             ChatMessage(
                                 sender = Sender.AI,
                                 type = MessageType.ERROR,
-                                text = "No se pudo generar: ${result.errorMessage}",
+                                text = if (!keyStorage.hasAnyKey(AIProviderType.GEMINI)) {
+                                    "Aviso: No hay API key de Gemini configurada. Ve a la pestaña Ajustes para configurarla sin recompilar."
+                                } else {
+                                    "No se pudo generar: $errMsg"
+                                },
                                 providerUsed = result.provider.displayName
                             )
                         )

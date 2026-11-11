@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                 var editorInitialImage by remember { mutableStateOf<String?>(null) }
 
                 val chatViewModel: ChatViewModel = viewModel {
-                    ChatViewModel(app.chatRepository, app.imageRepository)
+                    ChatViewModel(app.chatRepository, app.imageRepository, app.keyStorage)
                 }
                 val editorViewModel: EditorViewModel = viewModel {
                     EditorViewModel(app.projectRepository, app.imageRepository)
@@ -162,6 +162,9 @@ class MainActivity : ComponentActivity() {
                                         chatViewModel.onBitmapAttached(bitmap)
                                     }
                                     pickImageLauncher.launch("image/*")
+                                },
+                                onNavigateToSettings = {
+                                    currentScreen = AppScreen.SETTINGS
                                 }
                             )
                             AppScreen.EDITOR -> EditorScreen(

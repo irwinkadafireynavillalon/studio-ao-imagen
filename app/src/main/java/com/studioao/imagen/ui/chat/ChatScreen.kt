@@ -35,9 +35,14 @@ import java.io.File
 fun ChatScreen(
     viewModel: ChatViewModel,
     onOpenEditorWithImage: (String) -> Unit,
-    onPickImage: () -> Unit
+    onPickImage: () -> Unit,
+    onNavigateToSettings: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.checkKeyStatus()
+    }
 
     Column(
         modifier = Modifier
@@ -76,6 +81,53 @@ fun ChatScreen(
                 if (state.isGenerating) {
                     IconButton(onClick = { viewModel.cancelGeneration() }) {
                         Icon(Icons.Default.Close, contentDescription = "Cancelar", tint = AccentGold)
+                    }
+                }
+            }
+        }
+
+        // Aviso cuando no hay API key de Gemini configurada
+        if (!state.hasGeminiKey) {
+            Surface(
+                color = Color(0xFF2D1B00),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFB74D)),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = "Aviso",
+                        tint = Color(0xFFFFB74D),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Sin API key de Gemini",
+                            color = Color(0xFFFFE0B2),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                        Text(
+                            text = "Configura tu key en Ajustes para generar imágenes con IA sin recompilar.",
+                            color = Color(0xFFFFCC80),
+                            fontSize = 11.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Button(
+                        onClick = onNavigateToSettings,
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentGold),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text("Ajustes", color = PrimaryDark, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     }
                 }
             }

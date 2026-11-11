@@ -310,18 +310,20 @@ class LocalProvider(
         )
     }
 
-    override suspend fun testConnection(): Pair<Boolean, String> = withContext(Dispatchers.IO) {
-        val serverUrl = keyStorage.getLlamaServerUrl().trimEnd('/') + "/health"
+    override suspend fun testConnection(): Pair<Boolean, String> = testConnectionWithUrl(null)
+
+    suspend fun testConnectionWithUrl(candidateUrl: String?): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val serverUrl = (candidateUrl?.trim()?.takeIf { it.isNotBlank() } ?: keyStorage.getLlamaServerUrl()).trimEnd('/')
         try {
-            val request = Request.Builder().url(serverUrl).get().build()
-            val response = client.newCall(request).execute()
+            val healthRequest = Request.Builder().url("$serverUrl/health").get().build()
+            val response = client.newCall(healthRequest).execute()
             if (response.isSuccessful) {
-                Pair(true, "llama-server Gemma activo en 127.0.0.1:4250")
+                Pair(true, "llama-server Gemma activo y respondiendo en $serverUrl")
             } else {
-                Pair(true, "Motor local ONNX/ML Kit listo (Gemma en reposo)")
+                Pair(true, "Motor local activo en dispositivo (servidor Gemma en $serverUrl respondió ${response.code})")
             }
         } catch (e: Exception) {
-            Pair(true, "Motor local activo en dispositivo (ML Kit y ONNX listos)")
+            Pair(false, "No se pudo conectar a $serverUrl: ${e.localizedMessage}")
         }
     }
 }
